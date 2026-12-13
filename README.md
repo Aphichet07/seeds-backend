@@ -11,6 +11,7 @@ Backend API for **Seeds**, built with [NestJS](https://nestjs.com) 12 and TypeSc
 
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
+- [Running with Docker](#running-with-docker)
 - [Configuration](#configuration)
 - [Scripts](#scripts)
 - [Project structure](#project-structure)
@@ -52,6 +53,41 @@ npm run start:dev
 ```
 
 The server starts on `http://localhost:3000` and reloads when you change a file.
+
+## Running with Docker
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose v2 (`docker compose`, not `docker-compose`). You also need a `.env` file in the project root. See [Configuration](#configuration).
+
+### Docker Compose (recommended)
+
+```bash
+docker compose up -d --build
+```
+
+The API is available at `http://localhost:3000`. To use a different host port, set `PORT` in `.env`. Inside the container the app always listens on `3000`.
+
+| Command | Description |
+| --- | --- |
+| `docker compose up -d --build` | Build the image and start the container in the background |
+| `docker compose ps` | Show container status. The status shows `healthy` once the app responds. |
+| `docker compose logs -f api` | Follow the logs |
+| `docker compose down` | Stop and remove the container |
+
+Run `docker compose up -d --build` again after you change the code. The container does not reload on its own. For day-to-day development, use `npm run start:dev`.
+
+### Docker CLI
+
+```bash
+docker build -t seeds-backend .
+docker run -d --name seeds-backend -p 3000:3000 --env-file .env seeds-backend
+```
+
+### About the image
+
+- It uses a multi-stage build on `node:24-alpine`. The final image contains only the compiled `dist/` and production dependencies.
+- It runs as the non-root `node` user.
+- A health check calls `GET /` every 30 seconds.
+- `.dockerignore` keeps `.env` out of the image. Secrets are passed in when the container starts, never at build time.
 
 ## Configuration
 
