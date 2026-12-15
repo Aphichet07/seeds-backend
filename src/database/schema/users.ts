@@ -24,15 +24,13 @@ import { universities, universitySsoConfigs } from './universities.js';
 export const users = pgTable(
   'users',
   {
-    id: bigint({ mode: 'number' })
-      .primaryKey()
-      .generatedAlwaysAsIdentity({
-        name: 'users_id_seq',
-        startWith: 1,
-        increment: 1,
-        minValue: 1,
-        cache: 1,
-      }),
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity({
+      name: 'users_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
     publicId: uuid('public_id').defaultRandom().notNull(),
     email: citext('email').notNull(),
     displayName: text('display_name').notNull(),
@@ -52,6 +50,13 @@ export const users = pgTable(
       .defaultNow()
       .notNull(),
     deletedAt: timestamp('deleted_at', { withTimezone: true, mode: 'string' }),
+    // scrypt hash จาก PasswordHasher; null = ไม่ได้สมัครด้วยรหัสผ่าน (Google/SSO อย่างเดียว)
+    passwordHash: text('password_hash'),
+    // null = ยังไม่ยืนยันอีเมล (Google/SSO ถือว่ายืนยันแล้วตั้งแต่สร้าง)
+    emailVerifiedAt: timestamp('email_verified_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
   },
   (table) => [
     index('idx_users_role')
@@ -79,15 +84,13 @@ export const users = pgTable(
 export const authIdentities = pgTable(
   'auth_identities',
   {
-    id: bigint({ mode: 'number' })
-      .primaryKey()
-      .generatedAlwaysAsIdentity({
-        name: 'auth_identities_id_seq',
-        startWith: 1,
-        increment: 1,
-        minValue: 1,
-        cache: 1,
-      }),
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity({
+      name: 'auth_identities_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
     userId: bigint('user_id', { mode: 'number' }).notNull(),
     provider: text().notNull(),
     ssoConfigId: bigint('sso_config_id', { mode: 'number' }),
@@ -244,5 +247,34 @@ export const generalProfileInterests = pgTable(
       columns: [table.userId, table.categoryId],
       name: 'general_profile_interests_pkey',
     }),
+  ],
+).enableRLS();
+
+// ลิงก์ที่ส่งทางอีเมล (ยืนยันอีเมล / รีเซ็ตรหัสผ่าน) เก็บแค่ SHA-256 ของ token
+// ตัว token จริงอยู่ในอีเมลเท่านั้น ใช้ผ่าน EmailTokenStore ของ @nestjs/authentication
+export const emailTokens = pgTable(
+  'email_tokens',
+  {
+    id: text().primaryKey(),
+    purpose: text().notNull(),
+    // users.public_id: id เดียวกับ sub ใน JWT
+    userId: uuid('user_id').notNull(),
+    email: citext('email').notNull(),
+    fingerprint: text(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('idx_email_tokens_user').on(table.userId, table.purpose),
+    index('idx_email_tokens_expires').on(table.expiresAt),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.publicId],
+      name: 'email_tokens_user_id_fkey',
+    }).onDelete('cascade'),
+    check(
+      'email_tokens_purpose_check',
+      sql`purpose = ANY (ARRAY['password-reset'::text, 'email-verification'::text])`,
+    ),
   ],
 ).enableRLS();

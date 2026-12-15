@@ -24,6 +24,14 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
           ttl: '1h',
         },
         refreshToken: false,
+        // ลิงก์ในอีเมลชี้ไปหน้า frontend ที่ส่ง token กลับมาที่ POST /auth/verify-email
+        emailVerification: {
+          url: new URL(
+            '/verify-email',
+            config.getOrThrow<string>('APP_URL'),
+          ).toString(),
+          ttl: '24h',
+        },
       }),
     }),
     DatabaseModule,
