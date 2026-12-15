@@ -9,8 +9,7 @@ export interface EntraProfile {
 }
 
 // issuer ของ Entra v2.0: https://login.microsoftonline.com/<tenant-id>/v2.0
-const ENTRA_ISSUER =
-  /^https:\/\/login\.microsoftonline\.com\/([0-9a-f-]{36})\/v2\.0$/i;
+const ENTRA_ISSUER = /^https:\/\/login\.microsoftonline\.com\/([0-9a-f-]{36})\/v2\.0$/i;
 
 @Injectable()
 export class EntraTokenVerifier {
@@ -23,9 +22,11 @@ export class EntraTokenVerifier {
 
   static readIssuer(token: string): string | null {
     const payload = token.split('.')[1];
+
     if (!payload) return null;
     try {
-      const claims: unknown = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'),);
+      const claims: unknown = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+
       return typeof claims === 'object' &&
         claims !== null &&
         'iss' in claims &&
@@ -65,8 +66,7 @@ export class EntraTokenVerifier {
       throw new UnauthorizedException('Token has no email');
     }
 
-    const name =
-      typeof claims.name === 'string' && claims.name.trim()
+    const name = typeof claims.name === 'string' && claims.name.trim()
         ? claims.name.trim()
         : email.split('@')[0];
 
@@ -88,7 +88,7 @@ export class EntraTokenVerifier {
       verifier = new JwtVerifier({
         jwks: `https://login.microsoftonline.com/${tenant}/discovery/v2.0/keys`,
         issuer, // ต้องตรงกับ tenant ที่อยู่ในตาราง university_sso_configs
-        audience: this.clientId, 
+        audience: this.clientId,
         clockTolerance: '30s',
       });
       this.verifiers.set(issuer, verifier);

@@ -33,18 +33,11 @@ export class GoogleTokenVerifier {
       throw error;
     }
 
-    if (
-      !claims.sub ||
-      typeof claims.email !== 'string' ||
-      claims.email_verified !== true
-    ) {
+    if (!claims.sub || typeof claims.email !== 'string' || claims.email_verified !== true) {
       throw new UnauthorizedException('Google account email is not verified');
     }
 
-    const name =
-      typeof claims.name === 'string' && claims.name.trim()
-        ? claims.name.trim()
-        : claims.email.split('@')[0];
+    const name = typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim() : claims.email.split('@')[0];
     return {
       subject: claims.sub,
       email: claims.email,

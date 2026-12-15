@@ -1,22 +1,17 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
-import { UsersRepository, type User } from '../users/users.repository.js';
+import { UsersRepository, type User } from '../../users/users.repository.js';
 import { EntraTokenVerifier } from './entra-token.verifier.js';
 import { GoogleTokenVerifier } from './google-token.verifier.js';
 
 @Injectable()
-export class AuthService {
+export class SocialAuthService {
   constructor(
     private readonly tokens: TokenService,
     private readonly google: GoogleTokenVerifier,
     private readonly entra: EntraTokenVerifier,
     private readonly users: UsersRepository,
-  ) {}
+  ) { }
 
   async loginWithGoogle(idToken: string) {
     const profile = await this.google.verify(idToken);
@@ -79,10 +74,10 @@ export class AuthService {
   // email นี้มีบัญชีที่ล็อกอินด้วยวิธีอื่นอยู่แล้ว
   // จะไม่รวมบัญชีให้อัตโนมัติแต่จะให้ user ไปกดรวมบัญชีเอง
   private async assertEmailFree(email: string): Promise<void> {
+    // provider ยืนยันแล้วว่าเป็นเจ้าของอีเมลนี้: บัญชีรหัสผ่านที่ยังไม่ยืนยันอีเมล ปล่อยทิ้งได้
+    await this.users.releaseUnverifiedEmail(email);
     if (await this.users.emailExists(email)) {
-      throw new ConflictException(
-        'This email is already registered with another sign-in method',
-      );
+      throw new ConflictException('This email is already registered with another sign-in method');
     }
   }
 

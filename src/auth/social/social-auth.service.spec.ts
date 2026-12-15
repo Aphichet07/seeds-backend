@@ -1,12 +1,8 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, UnauthorizedException, } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
-import { UsersRepository } from '../users/users.repository.js';
-import { AuthService } from './auth.service.js';
+import { UsersRepository } from '../../users/users.repository.js';
+import { SocialAuthService } from './social-auth.service.js';
 import { EntraTokenVerifier } from './entra-token.verifier.js';
 import { GoogleTokenVerifier } from './google-token.verifier.js';
 
@@ -20,8 +16,8 @@ function tokenWithIssuer(iss: string) {
   return `header.${payload}.signature`;
 }
 
-describe('AuthService', () => {
-  let service: AuthService;
+describe('SocialAuthService', () => {
+  let service: SocialAuthService;
   const tokens = { issue: vi.fn() };
   const google = { verify: vi.fn() };
   const entra = { verify: vi.fn() };
@@ -30,6 +26,7 @@ describe('AuthService', () => {
     createWithGoogle: vi.fn(),
     recordGoogleLogin: vi.fn(),
     emailExists: vi.fn(),
+    releaseUnverifiedEmail: vi.fn(),
     findActiveOidcConfig: vi.fn(),
     findBySsoSubject: vi.fn(),
     createWithSso: vi.fn(),
@@ -50,14 +47,14 @@ describe('AuthService', () => {
 
     const module = await Test.createTestingModule({
       providers: [
-        AuthService,
+        SocialAuthService,
         { provide: TokenService, useValue: tokens },
         { provide: GoogleTokenVerifier, useValue: google },
         { provide: EntraTokenVerifier, useValue: entra },
         { provide: UsersRepository, useValue: users },
       ],
     }).compile();
-    service = module.get(AuthService);
+    service = module.get(SocialAuthService);
   });
 
   describe('loginWithGoogle', () => {
@@ -94,6 +91,19 @@ describe('AuthService', () => {
         displayName: 'A',
         avatarUrl: null,
       });
+    });
+
+    it('frees the email from an unverified password sign-up first', async () => {
+      google.verify.mockResolvedValue(profile);
+      users.findByGoogleSubject.mockResolvedValue(undefined);
+      users.emailExists.mockResolvedValue(false);
+      users.createWithGoogle.mockResolvedValue(activeUser);
+
+      await service.loginWithGoogle('t');
+      expect(users.releaseUnverifiedEmail).toHaveBeenCalledWith('a@gmail.com');
+      expect(
+        users.releaseUnverifiedEmail.mock.invocationCallOrder[0],
+      ).toBeLessThan(users.emailExists.mock.invocationCallOrder[0]);
     });
 
     it('refuses an email that another sign-in method already uses', async () => {

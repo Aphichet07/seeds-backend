@@ -1,30 +1,13 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Public } from '@nestjs/authentication';
+import { CurrentUser } from '@nestjs/authentication';
 import type { User } from '../users/users.repository.js';
-import { AuthService } from './auth.service.js';
-import { IdTokenLoginDto } from './dto/id-token-login.dto.js';
 
 @ApiTags('auth')
+@ApiBearerAuth()
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) { }
-
-    @Public()
-    @Post('google')
-    @HttpCode(HttpStatus.OK)
-    loginWithGoogle(@Body() dto: IdTokenLoginDto) {
-        return this.authService.loginWithGoogle(dto.idToken);
-    }
-
-    @Public()
-    @Post('university-sso')
-    @HttpCode(HttpStatus.OK)
-    loginWithUniversitySso(@Body() dto: IdTokenLoginDto) {
-        return this.authService.loginWithUniversitySso(dto.idToken);
-    }
-
-    @ApiBearerAuth()
+    // GET auth/me
     @Get('me')
     me(@CurrentUser() user: User) {
         return {
@@ -36,8 +19,10 @@ export class AuthController {
         };
     }
 
-    @ApiBearerAuth()
+    // POST auth/logout
     @Post('logout')
     @HttpCode(HttpStatus.NO_CONTENT)
-    logout(): void {}
+    logout(): void {
+        // JWT ไม่มี state ฝั่ง server client ต้องลบ token ที่เก็บไว้เอง
+    }
 }
