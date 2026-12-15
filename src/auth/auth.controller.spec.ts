@@ -49,4 +49,8 @@ describe('AuthController', () => {
       role: 'student',
     });
   });
+
+  it('logout returns nothing', () => {
+    expect(controller.logout()).toBeUndefined();
+  });
 });
