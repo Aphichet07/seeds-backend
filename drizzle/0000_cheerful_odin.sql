@@ -14,8 +14,8 @@ CREATE TABLE "universities" (
 	CONSTRAINT "universities_public_id_key" UNIQUE("public_id"),
 	CONSTRAINT "universities_slug_key" UNIQUE("slug")
 );
---> statement-breakpoint
-ALTER TABLE "universities" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "universities" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "university_sso_configs" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "university_sso_configs_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"university_id" bigint NOT NULL,
@@ -28,8 +28,8 @@ CREATE TABLE "university_sso_configs" (
 	CONSTRAINT "university_sso_configs_email_domain_key" UNIQUE("email_domain"),
 	CONSTRAINT "university_sso_configs_protocol_check" CHECK (protocol = ANY (ARRAY['oidc'::text, 'saml'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "university_sso_configs" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "university_sso_configs" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "users" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "users_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"public_id" uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -49,8 +49,8 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_role_check" CHECK (role = ANY (ARRAY['student'::text, 'general'::text])),
 	CONSTRAINT "users_status_check" CHECK (status = ANY (ARRAY['active'::text, 'suspended'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "auth_identities" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "auth_identities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"user_id" bigint NOT NULL,
@@ -63,8 +63,8 @@ CREATE TABLE "auth_identities" (
 	CONSTRAINT "auth_identities_check" CHECK ((provider = 'university_sso'::text) = (sso_config_id IS NOT NULL)),
 	CONSTRAINT "auth_identities_provider_check" CHECK (provider = ANY (ARRAY['university_sso'::text, 'google'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "auth_identities" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "auth_identities" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "student_profiles" (
 	"user_id" bigint PRIMARY KEY NOT NULL,
 	"university_id" bigint NOT NULL,
@@ -75,8 +75,8 @@ CREATE TABLE "student_profiles" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "student_profiles_graduation_year_check" CHECK ((graduation_year >= 1990) AND (graduation_year <= 2100))
 );
---> statement-breakpoint
-ALTER TABLE "student_profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "student_profiles" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "general_profiles" (
 	"user_id" bigint PRIMARY KEY NOT NULL,
 	"persona" text DEFAULT 'other' NOT NULL,
@@ -95,8 +95,8 @@ CREATE TABLE "general_profiles" (
 	CONSTRAINT "general_profiles_persona_check" CHECK (persona = ANY (ARRAY['angel_investor'::text, 'mentor'::text, 'corporate'::text, 'government_officer'::text, 'other'::text])),
 	CONSTRAINT "general_profiles_ticket_min_check" CHECK (ticket_min >= (0)::numeric)
 );
---> statement-breakpoint
-ALTER TABLE "general_profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "general_profiles" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "categories" (
 	"id" smallint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "categories_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 32767 START WITH 1 CACHE 1),
 	"slug" text NOT NULL,
@@ -105,16 +105,16 @@ CREATE TABLE "categories" (
 	"sort_order" smallint DEFAULT 0 NOT NULL,
 	CONSTRAINT "categories_slug_key" UNIQUE("slug")
 );
---> statement-breakpoint
-ALTER TABLE "categories" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "categories" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "tags" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "tags_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"name" "citext" NOT NULL,
 	CONSTRAINT "tags_name_key" UNIQUE("name"),
 	CONSTRAINT "tags_name_check" CHECK ((length((name)::text) >= 1) AND (length((name)::text) <= 50))
 );
---> statement-breakpoint
-ALTER TABLE "tags" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "tags" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "projects" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "projects_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"public_id" uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -156,8 +156,8 @@ CREATE TABLE "projects" (
 	CONSTRAINT "projects_view_count_check" CHECK (view_count >= 0),
 	CONSTRAINT "projects_wishlist_count_check" CHECK (wishlist_count >= 0)
 );
---> statement-breakpoint
-ALTER TABLE "projects" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "projects" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_invitations" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_invitations_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -180,8 +180,8 @@ CREATE TABLE "project_invitations" (
 	CONSTRAINT "project_invitations_role_check" CHECK (role = ANY (ARRAY['editor'::text, 'member'::text])),
 	CONSTRAINT "project_invitations_status_check" CHECK (status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text, 'revoked'::text, 'expired'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "project_invitations" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_invitations" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_awards" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_awards_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -208,8 +208,8 @@ CREATE TABLE "project_awards" (
 	CONSTRAINT "project_awards_scope_check" CHECK (scope = ANY (ARRAY['university'::text, 'national'::text, 'international'::text])),
 	CONSTRAINT "project_awards_title_check" CHECK ((length(title) >= 1) AND (length(title) <= 200))
 );
---> statement-breakpoint
-ALTER TABLE "project_awards" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_awards" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_links" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_links_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -223,8 +223,8 @@ CREATE TABLE "project_links" (
 	CONSTRAINT "project_links_link_type_check" CHECK (link_type = ANY (ARRAY['website'::text, 'demo'::text, 'app_store'::text, 'google_play'::text, 'github'::text, 'figma'::text, 'video'::text, 'pitch_deck'::text, 'facebook'::text, 'instagram'::text, 'tiktok'::text, 'linkedin'::text, 'line'::text, 'other'::text])),
 	CONSTRAINT "project_links_url_check" CHECK ((url ~* '^https?://'::text) AND (length(url) <= 2000))
 );
---> statement-breakpoint
-ALTER TABLE "project_links" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_links" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_milestones" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_milestones_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -239,8 +239,8 @@ CREATE TABLE "project_milestones" (
 	CONSTRAINT "project_milestones_check" CHECK ((status <> 'done'::text) OR (achieved_at IS NOT NULL)),
 	CONSTRAINT "project_milestones_status_check" CHECK (status = ANY (ARRAY['planned'::text, 'in_progress'::text, 'done'::text, 'dropped'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "project_milestones" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_milestones" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_updates" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_updates_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -252,8 +252,8 @@ CREATE TABLE "project_updates" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"deleted_at" timestamp with time zone
 );
---> statement-breakpoint
-ALTER TABLE "project_updates" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_updates" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_media" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_media_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -276,8 +276,8 @@ CREATE TABLE "project_media" (
 	CONSTRAINT "project_media_processing_status_check" CHECK (processing_status = ANY (ARRAY['pending'::text, 'ready'::text, 'failed'::text])),
 	CONSTRAINT "project_media_size_bytes_check" CHECK (size_bytes > 0)
 );
---> statement-breakpoint
-ALTER TABLE "project_media" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_media" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_shares" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "project_shares_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -286,8 +286,8 @@ CREATE TABLE "project_shares" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "project_shares_channel_check" CHECK (channel = ANY (ARRAY['copy_link'::text, 'facebook'::text, 'line'::text, 'x'::text, 'linkedin'::text, 'email'::text, 'other'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "project_shares" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_shares" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "comments" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "comments_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -300,8 +300,8 @@ CREATE TABLE "comments" (
 	CONSTRAINT "comments_body_check" CHECK ((length(body) >= 1) AND (length(body) <= 5000)),
 	CONSTRAINT "comments_check" CHECK ((parent_id IS NULL) OR (parent_id <> id))
 );
---> statement-breakpoint
-ALTER TABLE "comments" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "comments" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "funding_rounds" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "funding_rounds_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"project_id" bigint NOT NULL,
@@ -327,8 +327,8 @@ CREATE TABLE "funding_rounds" (
 	CONSTRAINT "funding_rounds_status_check" CHECK (status = ANY (ARRAY['draft'::text, 'open'::text, 'closed'::text, 'cancelled'::text])),
 	CONSTRAINT "funding_rounds_target_minor_check" CHECK (target_minor > 0)
 );
---> statement-breakpoint
-ALTER TABLE "funding_rounds" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "funding_rounds" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "funding_interests" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "funding_interests_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"round_id" bigint NOT NULL,
@@ -342,8 +342,8 @@ CREATE TABLE "funding_interests" (
 	CONSTRAINT "funding_interests_amount_minor_check" CHECK (amount_minor > 0),
 	CONSTRAINT "funding_interests_status_check" CHECK (status = ANY (ARRAY['interested'::text, 'in_discussion'::text, 'committed'::text, 'declined'::text, 'withdrawn'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "funding_interests" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "funding_interests" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "stripe_customers" (
 	"user_id" bigint PRIMARY KEY NOT NULL,
 	"stripe_customer_id" text NOT NULL,
@@ -351,8 +351,8 @@ CREATE TABLE "stripe_customers" (
 	CONSTRAINT "stripe_customers_stripe_customer_id_key" UNIQUE("stripe_customer_id"),
 	CONSTRAINT "stripe_customers_stripe_customer_id_check" CHECK (stripe_customer_id ~~ 'cus_%'::text)
 );
---> statement-breakpoint
-ALTER TABLE "stripe_customers" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "stripe_customers" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_stripe_accounts" (
 	"project_id" bigint PRIMARY KEY NOT NULL,
 	"stripe_account_id" text NOT NULL,
@@ -367,8 +367,8 @@ CREATE TABLE "project_stripe_accounts" (
 	CONSTRAINT "project_stripe_accounts_stripe_account_id_key" UNIQUE("stripe_account_id"),
 	CONSTRAINT "project_stripe_accounts_stripe_account_id_check" CHECK (stripe_account_id ~~ 'acct_%'::text)
 );
---> statement-breakpoint
-ALTER TABLE "project_stripe_accounts" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_stripe_accounts" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "payments" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "payments_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"public_id" uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -411,8 +411,8 @@ CREATE TABLE "payments" (
 	CONSTRAINT "payments_status_check" CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'failed'::text, 'canceled'::text])),
 	CONSTRAINT "payments_stripe_payment_intent_id_check" CHECK (stripe_payment_intent_id ~~ 'pi_%'::text)
 );
---> statement-breakpoint
-ALTER TABLE "payments" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "payments" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "refunds" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "refunds_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"payment_id" bigint NOT NULL,
@@ -429,8 +429,8 @@ CREATE TABLE "refunds" (
 	CONSTRAINT "refunds_status_check" CHECK (status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text, 'canceled'::text])),
 	CONSTRAINT "refunds_stripe_refund_id_check" CHECK (stripe_refund_id ~~ 're_%'::text)
 );
---> statement-breakpoint
-ALTER TABLE "refunds" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "refunds" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "stripe_webhook_events" (
 	"stripe_event_id" text PRIMARY KEY NOT NULL,
 	"event_type" text NOT NULL,
@@ -443,30 +443,30 @@ CREATE TABLE "stripe_webhook_events" (
 	"last_error" text,
 	CONSTRAINT "stripe_webhook_events_stripe_event_id_check" CHECK (stripe_event_id ~~ 'evt_%'::text)
 );
---> statement-breakpoint
-ALTER TABLE "stripe_webhook_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "stripe_webhook_events" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "general_profile_interests" (
 	"user_id" bigint NOT NULL,
 	"category_id" smallint NOT NULL,
 	CONSTRAINT "general_profile_interests_pkey" PRIMARY KEY("user_id","category_id")
 );
---> statement-breakpoint
-ALTER TABLE "general_profile_interests" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "general_profile_interests" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_tags" (
 	"project_id" bigint NOT NULL,
 	"tag_id" bigint NOT NULL,
 	CONSTRAINT "project_tags_pkey" PRIMARY KEY("project_id","tag_id")
 );
---> statement-breakpoint
-ALTER TABLE "project_tags" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_tags" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_likes" (
 	"user_id" bigint NOT NULL,
 	"project_id" bigint NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "project_likes_pkey" PRIMARY KEY("user_id","project_id")
 );
---> statement-breakpoint
-ALTER TABLE "project_likes" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "project_likes" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "wishlist_items" (
 	"user_id" bigint NOT NULL,
 	"project_id" bigint NOT NULL,
@@ -474,8 +474,8 @@ CREATE TABLE "wishlist_items" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "wishlist_items_pkey" PRIMARY KEY("user_id","project_id")
 );
---> statement-breakpoint
-ALTER TABLE "wishlist_items" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "wishlist_items" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "project_members" (
 	"project_id" bigint NOT NULL,
 	"user_id" bigint NOT NULL,
@@ -485,108 +485,108 @@ CREATE TABLE "project_members" (
 	CONSTRAINT "project_members_pkey" PRIMARY KEY("project_id","user_id"),
 	CONSTRAINT "project_members_role_check" CHECK (role = ANY (ARRAY['owner'::text, 'editor'::text, 'member'::text]))
 );
---> statement-breakpoint
-ALTER TABLE "project_members" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "university_sso_configs" ADD CONSTRAINT "university_sso_configs_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "auth_identities" ADD CONSTRAINT "auth_identities_sso_config_id_fkey" FOREIGN KEY ("sso_config_id") REFERENCES "public"."university_sso_configs"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "auth_identities" ADD CONSTRAINT "auth_identities_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "student_profiles" ADD CONSTRAINT "student_profiles_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "student_profiles" ADD CONSTRAINT "student_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "general_profiles" ADD CONSTRAINT "general_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "projects" ADD CONSTRAINT "fk_projects_cover_media" FOREIGN KEY ("cover_media_id") REFERENCES "public"."project_media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "projects" ADD CONSTRAINT "projects_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "projects" ADD CONSTRAINT "projects_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "projects" ADD CONSTRAINT "projects_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_accepted_user_id_fkey" FOREIGN KEY ("accepted_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_invited_by_fkey" FOREIGN KEY ("invited_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_invited_user_id_fkey" FOREIGN KEY ("invited_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_awards" ADD CONSTRAINT "fk_awards_certificate_media" FOREIGN KEY ("certificate_media_id") REFERENCES "public"."project_media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_verified_by_fkey" FOREIGN KEY ("verified_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_links" ADD CONSTRAINT "project_links_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_milestones" ADD CONSTRAINT "project_milestones_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_author_id_fkey" FOREIGN KEY ("author_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_milestone_id_fkey" FOREIGN KEY ("milestone_id") REFERENCES "public"."project_milestones"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_media" ADD CONSTRAINT "project_media_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_media" ADD CONSTRAINT "project_media_update_id_fkey" FOREIGN KEY ("update_id") REFERENCES "public"."project_updates"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_media" ADD CONSTRAINT "project_media_uploaded_by_fkey" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_shares" ADD CONSTRAINT "project_shares_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_shares" ADD CONSTRAINT "project_shares_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "comments" ADD CONSTRAINT "comments_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."comments"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "comments" ADD CONSTRAINT "comments_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "comments" ADD CONSTRAINT "comments_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "funding_rounds" ADD CONSTRAINT "funding_rounds_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "funding_interests" ADD CONSTRAINT "funding_interests_investor_user_id_fkey" FOREIGN KEY ("investor_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "funding_interests" ADD CONSTRAINT "funding_interests_round_id_fkey" FOREIGN KEY ("round_id") REFERENCES "public"."funding_rounds"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "stripe_customers" ADD CONSTRAINT "stripe_customers_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_stripe_accounts" ADD CONSTRAINT "project_stripe_accounts_onboarded_by_fkey" FOREIGN KEY ("onboarded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_stripe_accounts" ADD CONSTRAINT "project_stripe_accounts_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_funding_interest_id_fkey" FOREIGN KEY ("funding_interest_id") REFERENCES "public"."funding_interests"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_funding_round_id_fkey" FOREIGN KEY ("funding_round_id") REFERENCES "public"."funding_rounds"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_payer_user_id_fkey" FOREIGN KEY ("payer_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_stripe_account_id_fkey" FOREIGN KEY ("stripe_account_id") REFERENCES "public"."project_stripe_accounts"("stripe_account_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "refunds" ADD CONSTRAINT "refunds_requested_by_fkey" FOREIGN KEY ("requested_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "general_profile_interests" ADD CONSTRAINT "general_profile_interests_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "general_profile_interests" ADD CONSTRAINT "general_profile_interests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."general_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_tags" ADD CONSTRAINT "project_tags_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_tags" ADD CONSTRAINT "project_tags_tag_id_fkey" FOREIGN KEY ("tag_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_likes" ADD CONSTRAINT "project_likes_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_likes" ADD CONSTRAINT "project_likes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_members" ADD CONSTRAINT "project_members_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "project_members" ADD CONSTRAINT "project_members_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "idx_sso_configs_university" ON "university_sso_configs" USING btree ("university_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_users_role" ON "users" USING btree ("role" text_ops) WHERE (deleted_at IS NULL);--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_users_email_active" ON "users" USING btree ("email" citext_ops) WHERE (deleted_at IS NULL);--> statement-breakpoint
-CREATE INDEX "idx_identities_user" ON "auth_identities" USING btree ("user_id" int8_ops);--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_identity_google" ON "auth_identities" USING btree ("provider_subject" text_ops) WHERE (provider = 'google'::text);--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_identity_sso" ON "auth_identities" USING btree ("sso_config_id" text_ops,"provider_subject" text_ops) WHERE (provider = 'university_sso'::text);--> statement-breakpoint
-CREATE INDEX "idx_student_profiles_university" ON "student_profiles" USING btree ("university_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_general_profiles_persona" ON "general_profiles" USING btree ("persona" text_ops) WHERE open_to_contact;--> statement-breakpoint
-CREATE INDEX "idx_projects_category_newest" ON "projects" USING btree ("category_id" int2_ops,"published_at" timestamptz_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));--> statement-breakpoint
-CREATE INDEX "idx_projects_created_by" ON "projects" USING btree ("created_by" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_projects_feed_newest" ON "projects" USING btree ("published_at" int8_ops,"id" int8_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));--> statement-breakpoint
-CREATE INDEX "idx_projects_feed_popular" ON "projects" USING btree ("like_count" int4_ops,"id" int4_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));--> statement-breakpoint
-CREATE INDEX "idx_projects_stage" ON "projects" USING btree ("stage" timestamptz_ops,"published_at" text_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));--> statement-breakpoint
-CREATE INDEX "idx_projects_tagline_trgm" ON "projects" USING gin ("tagline" gin_trgm_ops);--> statement-breakpoint
-CREATE INDEX "idx_projects_title_trgm" ON "projects" USING gin ("title" gin_trgm_ops);--> statement-breakpoint
-CREATE INDEX "idx_projects_university_newest" ON "projects" USING btree ("university_id" int8_ops,"published_at" int8_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));--> statement-breakpoint
-CREATE INDEX "idx_invitations_email_pending" ON "project_invitations" USING btree ("invited_email" citext_ops) WHERE (status = 'pending'::text);--> statement-breakpoint
-CREATE INDEX "idx_invitations_project" ON "project_invitations" USING btree ("project_id" int8_ops,"created_at" timestamptz_ops);--> statement-breakpoint
-CREATE INDEX "idx_invitations_user_pending" ON "project_invitations" USING btree ("invited_user_id" int8_ops) WHERE ((status = 'pending'::text) AND (invited_user_id IS NOT NULL));--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_invitation_pending" ON "project_invitations" USING btree ("project_id" citext_ops,"invited_email" citext_ops) WHERE (status = 'pending'::text);--> statement-breakpoint
-CREATE INDEX "idx_awards_project" ON "project_awards" USING btree ("project_id" date_ops,"is_featured" bool_ops,"awarded_on" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_awards_unverified" ON "project_awards" USING btree ("created_at" timestamptz_ops) WHERE (verified_at IS NULL);--> statement-breakpoint
-CREATE INDEX "idx_links_project" ON "project_links" USING btree ("project_id" int2_ops,"sort_order" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_milestones_project" ON "project_milestones" USING btree ("project_id" int2_ops,"sort_order" int2_ops);--> statement-breakpoint
-CREATE INDEX "idx_updates_project_time" ON "project_updates" USING btree ("project_id" int8_ops,"created_at" int8_ops) WHERE (deleted_at IS NULL);--> statement-breakpoint
-CREATE INDEX "idx_media_project" ON "project_media" USING btree ("project_id" int8_ops,"sort_order" int2_ops);--> statement-breakpoint
-CREATE INDEX "idx_media_update" ON "project_media" USING btree ("update_id" int8_ops) WHERE (update_id IS NOT NULL);--> statement-breakpoint
-CREATE INDEX "idx_shares_project_time" ON "project_shares" USING btree ("project_id" int8_ops,"created_at" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_comments_parent" ON "comments" USING btree ("parent_id" int8_ops,"created_at" int8_ops) WHERE (parent_id IS NOT NULL);--> statement-breakpoint
-CREATE INDEX "idx_comments_project_time" ON "comments" USING btree ("project_id" timestamptz_ops,"created_at" timestamptz_ops) WHERE (parent_id IS NULL);--> statement-breakpoint
-CREATE INDEX "idx_comments_user" ON "comments" USING btree ("user_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_rounds_status_close" ON "funding_rounds" USING btree ("status" text_ops,"closes_at" text_ops);--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_one_open_round" ON "funding_rounds" USING btree ("project_id" int8_ops) WHERE (status = 'open'::text);--> statement-breakpoint
-CREATE INDEX "idx_interests_investor" ON "funding_interests" USING btree ("investor_user_id" int8_ops,"created_at" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_payments_interest" ON "payments" USING btree ("funding_interest_id" int8_ops) WHERE (funding_interest_id IS NOT NULL);--> statement-breakpoint
-CREATE INDEX "idx_payments_open" ON "payments" USING btree ("created_at" timestamptz_ops) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));--> statement-breakpoint
-CREATE INDEX "idx_payments_payer" ON "payments" USING btree ("payer_user_id" int8_ops,"created_at" timestamptz_ops);--> statement-breakpoint
-CREATE INDEX "idx_payments_project" ON "payments" USING btree ("project_id" int8_ops,"created_at" timestamptz_ops) WHERE (project_id IS NOT NULL);--> statement-breakpoint
-CREATE INDEX "idx_payments_round_succeeded" ON "payments" USING btree ("funding_round_id" int8_ops,"payer_user_id" int8_ops) WHERE ((status = 'succeeded'::text) AND (funding_round_id IS NOT NULL));--> statement-breakpoint
-CREATE INDEX "idx_refunds_payment" ON "refunds" USING btree ("payment_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_webhooks_unprocessed" ON "stripe_webhook_events" USING btree ("received_at" timestamptz_ops) WHERE (processed_at IS NULL);--> statement-breakpoint
-CREATE INDEX "idx_profile_interests_category" ON "general_profile_interests" USING btree ("category_id" int2_ops,"user_id" int2_ops);--> statement-breakpoint
-CREATE INDEX "idx_project_tags_tag" ON "project_tags" USING btree ("tag_id" int8_ops,"project_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_likes_project" ON "project_likes" USING btree ("project_id" int8_ops,"created_at" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_wishlist_project" ON "wishlist_items" USING btree ("project_id" int8_ops);--> statement-breakpoint
-CREATE INDEX "idx_wishlist_user_time" ON "wishlist_items" USING btree ("user_id" int8_ops,"created_at" timestamptz_ops);--> statement-breakpoint
-CREATE INDEX "idx_project_members_user" ON "project_members" USING btree ("user_id" int8_ops);--> statement-breakpoint
+
+ALTER TABLE "project_members" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "university_sso_configs" ADD CONSTRAINT "university_sso_configs_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "auth_identities" ADD CONSTRAINT "auth_identities_sso_config_id_fkey" FOREIGN KEY ("sso_config_id") REFERENCES "public"."university_sso_configs"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "auth_identities" ADD CONSTRAINT "auth_identities_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "student_profiles" ADD CONSTRAINT "student_profiles_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "student_profiles" ADD CONSTRAINT "student_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "general_profiles" ADD CONSTRAINT "general_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "projects" ADD CONSTRAINT "fk_projects_cover_media" FOREIGN KEY ("cover_media_id") REFERENCES "public"."project_media"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "projects" ADD CONSTRAINT "projects_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "projects" ADD CONSTRAINT "projects_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "projects" ADD CONSTRAINT "projects_university_id_fkey" FOREIGN KEY ("university_id") REFERENCES "public"."universities"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_accepted_user_id_fkey" FOREIGN KEY ("accepted_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_invited_by_fkey" FOREIGN KEY ("invited_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_invited_user_id_fkey" FOREIGN KEY ("invited_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "project_invitations" ADD CONSTRAINT "project_invitations_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_awards" ADD CONSTRAINT "fk_awards_certificate_media" FOREIGN KEY ("certificate_media_id") REFERENCES "public"."project_media"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_awards" ADD CONSTRAINT "project_awards_verified_by_fkey" FOREIGN KEY ("verified_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_links" ADD CONSTRAINT "project_links_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_milestones" ADD CONSTRAINT "project_milestones_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_author_id_fkey" FOREIGN KEY ("author_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_milestone_id_fkey" FOREIGN KEY ("milestone_id") REFERENCES "public"."project_milestones"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "project_updates" ADD CONSTRAINT "project_updates_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_media" ADD CONSTRAINT "project_media_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_media" ADD CONSTRAINT "project_media_update_id_fkey" FOREIGN KEY ("update_id") REFERENCES "public"."project_updates"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_media" ADD CONSTRAINT "project_media_uploaded_by_fkey" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_shares" ADD CONSTRAINT "project_shares_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_shares" ADD CONSTRAINT "project_shares_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "comments" ADD CONSTRAINT "comments_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."comments"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "comments" ADD CONSTRAINT "comments_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "comments" ADD CONSTRAINT "comments_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "funding_rounds" ADD CONSTRAINT "funding_rounds_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "funding_interests" ADD CONSTRAINT "funding_interests_investor_user_id_fkey" FOREIGN KEY ("investor_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "funding_interests" ADD CONSTRAINT "funding_interests_round_id_fkey" FOREIGN KEY ("round_id") REFERENCES "public"."funding_rounds"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "stripe_customers" ADD CONSTRAINT "stripe_customers_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_stripe_accounts" ADD CONSTRAINT "project_stripe_accounts_onboarded_by_fkey" FOREIGN KEY ("onboarded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "project_stripe_accounts" ADD CONSTRAINT "project_stripe_accounts_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "payments" ADD CONSTRAINT "payments_funding_interest_id_fkey" FOREIGN KEY ("funding_interest_id") REFERENCES "public"."funding_interests"("id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "payments" ADD CONSTRAINT "payments_funding_round_id_fkey" FOREIGN KEY ("funding_round_id") REFERENCES "public"."funding_rounds"("id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "payments" ADD CONSTRAINT "payments_payer_user_id_fkey" FOREIGN KEY ("payer_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "payments" ADD CONSTRAINT "payments_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "payments" ADD CONSTRAINT "payments_stripe_account_id_fkey" FOREIGN KEY ("stripe_account_id") REFERENCES "public"."project_stripe_accounts"("stripe_account_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_requested_by_fkey" FOREIGN KEY ("requested_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "general_profile_interests" ADD CONSTRAINT "general_profile_interests_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "general_profile_interests" ADD CONSTRAINT "general_profile_interests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."general_profiles"("user_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_tags" ADD CONSTRAINT "project_tags_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_tags" ADD CONSTRAINT "project_tags_tag_id_fkey" FOREIGN KEY ("tag_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_likes" ADD CONSTRAINT "project_likes_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_likes" ADD CONSTRAINT "project_likes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_members" ADD CONSTRAINT "project_members_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "project_members" ADD CONSTRAINT "project_members_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+CREATE INDEX "idx_sso_configs_university" ON "university_sso_configs" USING btree ("university_id" int8_ops);
+CREATE INDEX "idx_users_role" ON "users" USING btree ("role" text_ops) WHERE (deleted_at IS NULL);
+CREATE UNIQUE INDEX "uq_users_email_active" ON "users" USING btree ("email" citext_ops) WHERE (deleted_at IS NULL);
+CREATE INDEX "idx_identities_user" ON "auth_identities" USING btree ("user_id" int8_ops);
+CREATE UNIQUE INDEX "uq_identity_google" ON "auth_identities" USING btree ("provider_subject" text_ops) WHERE (provider = 'google'::text);
+CREATE UNIQUE INDEX "uq_identity_sso" ON "auth_identities" USING btree ("sso_config_id" text_ops,"provider_subject" text_ops) WHERE (provider = 'university_sso'::text);
+CREATE INDEX "idx_student_profiles_university" ON "student_profiles" USING btree ("university_id" int8_ops);
+CREATE INDEX "idx_general_profiles_persona" ON "general_profiles" USING btree ("persona" text_ops) WHERE open_to_contact;
+CREATE INDEX "idx_projects_category_newest" ON "projects" USING btree ("category_id" int2_ops,"published_at" timestamptz_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));
+CREATE INDEX "idx_projects_created_by" ON "projects" USING btree ("created_by" int8_ops);
+CREATE INDEX "idx_projects_feed_newest" ON "projects" USING btree ("published_at" int8_ops,"id" int8_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));
+CREATE INDEX "idx_projects_feed_popular" ON "projects" USING btree ("like_count" int4_ops,"id" int4_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));
+CREATE INDEX "idx_projects_stage" ON "projects" USING btree ("stage" timestamptz_ops,"published_at" text_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));
+CREATE INDEX "idx_projects_tagline_trgm" ON "projects" USING gin ("tagline" gin_trgm_ops);
+CREATE INDEX "idx_projects_title_trgm" ON "projects" USING gin ("title" gin_trgm_ops);
+CREATE INDEX "idx_projects_university_newest" ON "projects" USING btree ("university_id" int8_ops,"published_at" int8_ops) WHERE ((status = 'published'::text) AND (deleted_at IS NULL));
+CREATE INDEX "idx_invitations_email_pending" ON "project_invitations" USING btree ("invited_email" citext_ops) WHERE (status = 'pending'::text);
+CREATE INDEX "idx_invitations_project" ON "project_invitations" USING btree ("project_id" int8_ops,"created_at" timestamptz_ops);
+CREATE INDEX "idx_invitations_user_pending" ON "project_invitations" USING btree ("invited_user_id" int8_ops) WHERE ((status = 'pending'::text) AND (invited_user_id IS NOT NULL));
+CREATE UNIQUE INDEX "uq_invitation_pending" ON "project_invitations" USING btree ("project_id" citext_ops,"invited_email" citext_ops) WHERE (status = 'pending'::text);
+CREATE INDEX "idx_awards_project" ON "project_awards" USING btree ("project_id" date_ops,"is_featured" bool_ops,"awarded_on" int8_ops);
+CREATE INDEX "idx_awards_unverified" ON "project_awards" USING btree ("created_at" timestamptz_ops) WHERE (verified_at IS NULL);
+CREATE INDEX "idx_links_project" ON "project_links" USING btree ("project_id" int2_ops,"sort_order" int8_ops);
+CREATE INDEX "idx_milestones_project" ON "project_milestones" USING btree ("project_id" int2_ops,"sort_order" int2_ops);
+CREATE INDEX "idx_updates_project_time" ON "project_updates" USING btree ("project_id" int8_ops,"created_at" int8_ops) WHERE (deleted_at IS NULL);
+CREATE INDEX "idx_media_project" ON "project_media" USING btree ("project_id" int8_ops,"sort_order" int2_ops);
+CREATE INDEX "idx_media_update" ON "project_media" USING btree ("update_id" int8_ops) WHERE (update_id IS NOT NULL);
+CREATE INDEX "idx_shares_project_time" ON "project_shares" USING btree ("project_id" int8_ops,"created_at" int8_ops);
+CREATE INDEX "idx_comments_parent" ON "comments" USING btree ("parent_id" int8_ops,"created_at" int8_ops) WHERE (parent_id IS NOT NULL);
+CREATE INDEX "idx_comments_project_time" ON "comments" USING btree ("project_id" timestamptz_ops,"created_at" timestamptz_ops) WHERE (parent_id IS NULL);
+CREATE INDEX "idx_comments_user" ON "comments" USING btree ("user_id" int8_ops);
+CREATE INDEX "idx_rounds_status_close" ON "funding_rounds" USING btree ("status" text_ops,"closes_at" text_ops);
+CREATE UNIQUE INDEX "uq_one_open_round" ON "funding_rounds" USING btree ("project_id" int8_ops) WHERE (status = 'open'::text);
+CREATE INDEX "idx_interests_investor" ON "funding_interests" USING btree ("investor_user_id" int8_ops,"created_at" int8_ops);
+CREATE INDEX "idx_payments_interest" ON "payments" USING btree ("funding_interest_id" int8_ops) WHERE (funding_interest_id IS NOT NULL);
+CREATE INDEX "idx_payments_open" ON "payments" USING btree ("created_at" timestamptz_ops) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
+CREATE INDEX "idx_payments_payer" ON "payments" USING btree ("payer_user_id" int8_ops,"created_at" timestamptz_ops);
+CREATE INDEX "idx_payments_project" ON "payments" USING btree ("project_id" int8_ops,"created_at" timestamptz_ops) WHERE (project_id IS NOT NULL);
+CREATE INDEX "idx_payments_round_succeeded" ON "payments" USING btree ("funding_round_id" int8_ops,"payer_user_id" int8_ops) WHERE ((status = 'succeeded'::text) AND (funding_round_id IS NOT NULL));
+CREATE INDEX "idx_refunds_payment" ON "refunds" USING btree ("payment_id" int8_ops);
+CREATE INDEX "idx_webhooks_unprocessed" ON "stripe_webhook_events" USING btree ("received_at" timestamptz_ops) WHERE (processed_at IS NULL);
+CREATE INDEX "idx_profile_interests_category" ON "general_profile_interests" USING btree ("category_id" int2_ops,"user_id" int2_ops);
+CREATE INDEX "idx_project_tags_tag" ON "project_tags" USING btree ("tag_id" int8_ops,"project_id" int8_ops);
+CREATE INDEX "idx_likes_project" ON "project_likes" USING btree ("project_id" int8_ops,"created_at" int8_ops);
+CREATE INDEX "idx_wishlist_project" ON "wishlist_items" USING btree ("project_id" int8_ops);
+CREATE INDEX "idx_wishlist_user_time" ON "wishlist_items" USING btree ("user_id" int8_ops,"created_at" timestamptz_ops);
+CREATE INDEX "idx_project_members_user" ON "project_members" USING btree ("user_id" int8_ops);
 CREATE UNIQUE INDEX "uq_project_one_owner" ON "project_members" USING btree ("project_id" int8_ops) WHERE (role = 'owner'::text);
 */
