@@ -17,7 +17,10 @@ async function bootstrap() {
   );
 
   // หน้าเอกสาร API ที่ลองยิง request ได้: http://localhost:3000/docs
-  const config = new DocumentBuilder().setTitle('Seeds API').build();
+  const config = new DocumentBuilder()
+    .setTitle('Seeds API')
+    .addBearerAuth()
+    .build();
   SwaggerModule.setup('docs', app, () =>
     SwaggerModule.createDocument(app, config),
   );
