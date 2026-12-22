@@ -2,14 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import type { Database } from '../database/database.types.js';
-import { authIdentities, studentProfiles, universitySsoConfigs, users } from '../database/schema/index.js';
+import {
+  authIdentities,
+  studentProfiles,
+  universitySsoConfigs,
+  users,
+} from '../database/schema/index.js';
 
 export type User = typeof users.$inferSelect;
 export type SsoConfig = typeof universitySsoConfigs.$inferSelect;
 
 @Injectable()
 export class UsersRepository {
-  constructor(@InjectDrizzle() private readonly db: Database) { }
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async findById(publicId: string): Promise<User | undefined> {
     const [user] = await this.db
@@ -41,7 +46,10 @@ export class UsersRepository {
    * กันไม่ให้ใครสมัครด้วยอีเมลคนอื่นทิ้งไว้แล้วล็อกเจ้าของจริงออก
    * `createdBefore`: ปล่อยเฉพาะบัญชีที่สมัครก่อนเวลานี้ (ตอนสมัครทับ: ลิงก์เดิมหมดอายุแล้ว)
    */
-  async releaseUnverifiedEmail(email: string, createdBefore?: Date): Promise<void> {
+  async releaseUnverifiedEmail(
+    email: string,
+    createdBefore?: Date,
+  ): Promise<void> {
     await this.db
       .update(users)
       .set({ deletedAt: new Date().toISOString() })
@@ -61,7 +69,11 @@ export class UsersRepository {
   // ---------- Email + password ----------
 
   /** สร้าง user ที่สมัครด้วยรหัสผ่าน (ยังไม่ยืนยันอีเมล); คืน null ถ้าอีเมลถูกใช้ไปแล้ว */
-  async createWithPassword(input: { email: string; displayName: string; passwordHash: string; }): Promise<User | null> {
+  async createWithPassword(input: {
+    email: string;
+    displayName: string;
+    passwordHash: string;
+  }): Promise<User | null> {
     try {
       const [user] = await this.db
         .insert(users)
@@ -132,7 +144,12 @@ export class UsersRepository {
 
   // สร้าง user กับ identity พร้อมกันใน transaction เดียว
   // ถ้าอันใดอันหนึ่งพัง จะไม่มีอะไรถูกบันทึกเลย
-  createWithGoogle(input: { subject: string; email: string; displayName: string; avatarUrl: string | null; }): Promise<User> {
+  createWithGoogle(input: {
+    subject: string;
+    email: string;
+    displayName: string;
+    avatarUrl: string | null;
+  }): Promise<User> {
     return this.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
@@ -209,7 +226,12 @@ export class UsersRepository {
   }
 
   /** สร้าง user นักศึกษา: users + auth_identities + student_profiles ใน transaction เดียว */
-  createWithSso(input: { config: SsoConfig; subject: string; email: string; displayName: string; }): Promise<User> {
+  createWithSso(input: {
+    config: SsoConfig;
+    subject: string;
+    email: string;
+    displayName: string;
+  }): Promise<User> {
     return this.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
@@ -240,7 +262,11 @@ export class UsersRepository {
     });
   }
 
-  async recordSsoLogin( userId: number, ssoConfigId: number, subject: string ): Promise<void> {
+  async recordSsoLogin(
+    userId: number,
+    ssoConfigId: number,
+    subject: string,
+  ): Promise<void> {
     const now = new Date().toISOString();
     await this.db
       .update(users)
@@ -260,7 +286,7 @@ export class UsersRepository {
 }
 
 /** Postgres 23505 (unique_violation); drizzle ห่อ error ของ driver ไว้ใน cause */
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   for (let e: unknown = error; e instanceof Error; e = e.cause) {
     if ((e as { code?: unknown }).code === '23505') return true;
   }
