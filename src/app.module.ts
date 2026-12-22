@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { AppController } from './app.controller.js';
 import { ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { EditProfileModule } from './editprofile/editprofile.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -45,6 +46,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     UsersModule,
     AuthModule,
+    EditProfileModule,
   ],
   controllers: [AppController],
   providers: [],
