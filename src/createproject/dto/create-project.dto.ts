@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsNumber,
   IsOptional,
@@ -22,6 +23,11 @@ export type ProjectStage = (typeof PROJECT_STAGES)[number];
 
 // ว่างได้ ถ้าไม่ว่างต้องขึ้นต้นด้วย http(s):// ตาม CHECK ของ project_links.url
 const OPTIONAL_URL = /^$|^https?:\/\/\S+$/i;
+
+// คำอธิบายเป็น HTML จาก rich text editor (PS-09): จำกัดข้อความที่อ่านเห็น 2,000 ตัว
+// ตรวจใน service หลังตัดแท็กออก ส่วน DTO กันแค่ HTML ทั้งก้อนไม่ให้ใหญ่เกินไป
+export const DESCRIPTION_MAX_TEXT = 2000;
+const DESCRIPTION_MAX_HTML = 20_000;
 
 const NOT_SAVED_YET = 'ยังไม่บันทึกใน PR นี้';
 
@@ -45,18 +51,21 @@ export class CreateProjectDto {
   @Length(1, 50)
   category: string;
 
-  @ApiProperty({ example: '', maxLength: 500 })
+  @ApiProperty({
+    example: '<p>เซนเซอร์วัด<strong>ความชื้นดิน</strong></p>',
+    description: `HTML จาก rich text editor ข้อความไม่เกิน ${DESCRIPTION_MAX_TEXT} ตัวอักษร (ไม่นับแท็ก)`,
+  })
   @IsString()
-  @MaxLength(500)
+  @MaxLength(DESCRIPTION_MAX_HTML)
   description: string;
 
   @ApiProperty({ enum: PROJECT_STAGES, example: 'prototype' })
   @IsIn(PROJECT_STAGES)
   stage: ProjectStage;
 
-  @ApiProperty({ type: [String], maxItems: 10, example: ['IoT', 'Arduino'] })
+  @ApiProperty({ type: [String], maxItems: 12, example: ['IoT', 'Arduino'] })
   @IsArray()
-  @ArrayMaxSize(10)
+  @ArrayMaxSize(12)
   @IsString({ each: true })
   @MaxLength(50, { each: true })
   tags: string[];
@@ -104,7 +113,7 @@ export class CreateProjectDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(10)
+  @ArrayMaxSize(11) // แบนเนอร์ 1 + แกลเลอรี 10
   media?: unknown[];
 
   @ApiPropertyOptional({
@@ -115,6 +124,11 @@ export class CreateProjectDto {
   @IsOptional()
   @IsString()
   coverMediaId?: string | null;
+
+  @ApiPropertyOptional({ description: `${NOT_SAVED_YET}: funding_rounds` })
+  @IsOptional()
+  @IsBoolean()
+  isFundingEnabled?: boolean;
 
   @ApiPropertyOptional({
     type: Number,

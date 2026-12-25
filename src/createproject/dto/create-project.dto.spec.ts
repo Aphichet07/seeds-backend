@@ -31,9 +31,10 @@ const validBody = {
   videoUrl: '',
   githubUrl: 'https://github.com/team/farm',
   figmaUrl: '',
-  description: 'Long description',
+  description: '<h2>About</h2><p>Long <strong>description</strong></p>',
   tags: ['IoT', 'Arduino'],
   stage: 'prototype',
+  isFundingEnabled: false,
   fundingGoalThb: null,
   fundingDeadline: '',
   teammates: [{ email: 'b@kmutt.ac.th', position: 'Designer' }],
@@ -51,6 +52,7 @@ describe('CreateProjectDto', () => {
       faculty: _f,
       media: _m,
       coverMediaId: _c,
+      isFundingEnabled: _e,
       fundingGoalThb: _g,
       fundingDeadline: _d,
       teammates: _t,
@@ -60,17 +62,31 @@ describe('CreateProjectDto', () => {
     await expect(validate(required)).resolves.toBeDefined();
   });
 
+  it('accepts the most the create page allows: 12 tags, banner + 10 images', async () => {
+    const body = {
+      ...validBody,
+      tags: Array(12).fill('x'),
+      media: Array(11).fill(validBody.media[0]),
+    };
+    await expect(validate(body)).resolves.toBeDefined();
+  });
+
   it.each([
     ['a blank title', { ...validBody, title: '   ' }],
     ['a title over 150 chars', { ...validBody, title: 'a'.repeat(151) }],
     ['a missing tagline', { ...validBody, tagline: undefined }],
     ['a tagline over 200 chars', { ...validBody, tagline: 'a'.repeat(201) }],
     [
-      'a description over 500 chars',
-      { ...validBody, description: 'a'.repeat(501) },
+      'description HTML over 20000 chars',
+      { ...validBody, description: 'a'.repeat(20_001) },
     ],
     ['an unknown stage', { ...validBody, stage: 'launched' }],
-    ['more than 10 tags', { ...validBody, tags: Array(11).fill('x') }],
+    ['more than 12 tags', { ...validBody, tags: Array(13).fill('x') }],
+    ['more than 11 images', { ...validBody, media: Array(12).fill({}) }],
+    [
+      'a non-boolean isFundingEnabled',
+      { ...validBody, isFundingEnabled: 'yes' },
+    ],
     ['a tag over 50 chars', { ...validBody, tags: ['a'.repeat(51)] }],
     [
       'a link that is not http(s)',

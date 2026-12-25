@@ -19,6 +19,7 @@ describe('CreateProjectService', () => {
     findCategoryId: vi.fn(),
     create: vi.fn(),
     findBySlug: vi.fn(),
+    findPublished: vi.fn(),
   };
 
   const verifiedStudent = {
@@ -42,6 +43,9 @@ describe('CreateProjectService', () => {
     sprints: [],
   };
 
+  const withDescription = (description: string): CreateProjectDto =>
+    Object.assign({}, dto, { description });
+
   const savedProject = {
     id: 42,
     publicId: 'prj-uuid',
@@ -58,6 +62,7 @@ describe('CreateProjectService', () => {
     updatedAt: '2026-12-23T00:00:00Z',
     categorySlug: 'science-tech',
     creatorName: 'A',
+    creatorAvatarUrl: null,
     universityName: 'KMUTT',
     links: [{ linkType: 'github', url: 'https://github.com/team/farm' }],
     tags: ['Arduino', 'IoT'],
@@ -80,6 +85,33 @@ describe('CreateProjectService', () => {
       projects.findCategoryId.mockResolvedValue(3);
       projects.create.mockResolvedValue({ slug: savedProject.slug });
       projects.findBySlug.mockResolvedValue(savedProject);
+    });
+
+    it('removes unsafe HTML from the description before saving', async () => {
+      await service.create(
+        7,
+        withDescription('<p onclick="x()">Hi</p><script>alert(1)</script>'),
+      );
+
+      expect(projects.create.mock.calls[0][0].description).toBe('<p>Hi</p>');
+    });
+
+    it('stores a description with only empty tags as null', async () => {
+      await service.create(7, withDescription('<p><br></p>'));
+
+      expect(projects.create.mock.calls[0][0].description).toBeNull();
+    });
+
+    it('limits the visible text, not the HTML, to 2000 chars', async () => {
+      const html = (n: number) => `<p><strong>${'a'.repeat(n)}</strong></p>`;
+
+      await service.create(7, withDescription(html(2000)));
+      expect(projects.create).toHaveBeenCalledTimes(1);
+
+      await expect(
+        service.create(7, withDescription(html(2001))),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(projects.create).toHaveBeenCalledTimes(1);
     });
 
     it('saves a cleaned project as draft and returns it', async () => {
@@ -166,6 +198,37 @@ describe('CreateProjectService', () => {
         BadRequestException,
       );
       expect(projects.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listPublished', () => {
+    it('returns the Explore card shape without internal ids', async () => {
+      projects.findPublished.mockResolvedValue([
+        { ...savedProject, status: 'published', likeCount: 3 },
+      ]);
+
+      const [item, ...rest] = await service.listPublished();
+
+      expect(rest).toEqual([]);
+      expect(item).toMatchObject({
+        slug: 'smart-farm-iot-abc123',
+        status: 'published',
+        category: 'science-tech',
+        likesCount: 3,
+        tags: ['Arduino', 'IoT'],
+        media: [],
+        teammates: [],
+        raisedThb: 0,
+        creatorAvatarUrl: '',
+      });
+      expect(item).not.toHaveProperty('id');
+      expect(item).not.toHaveProperty('createdBy');
+    });
+
+    it('returns an empty list when nothing is published', async () => {
+      projects.findPublished.mockResolvedValue([]);
+
+      await expect(service.listPublished()).resolves.toEqual([]);
     });
   });
 

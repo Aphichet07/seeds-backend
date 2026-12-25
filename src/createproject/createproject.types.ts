@@ -35,3 +35,9 @@ export interface ProjectResponse {
   comments: unknown[];
   progressUpdates: unknown[];
 }
+
+// ตรงกับ PublicProjectCatalogItemDto ใน seed-frontend (หน้า /explore)
+export interface PublicProjectResponse extends ProjectResponse {
+  raisedThb: number;
+  creatorAvatarUrl: string;
+}

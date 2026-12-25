@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Authenticate, CurrentUser } from '@nestjs/authentication';
+import { Authenticate, CurrentUser, Public } from '@nestjs/authentication';
 import type { User } from '../users/users.repository.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { CreateProjectService } from './createproject.service.js';
@@ -15,6 +15,13 @@ export class CreateProjectController {
   @Post()
   create(@CurrentUser() user: User, @Body() dto: CreateProjectDto) {
     return this.projects.create(user.id, dto);
+  }
+
+  // GET projects: รายการผลงานที่ published สำหรับหน้า Explore ไม่ต้อง login
+  @Get()
+  @Public()
+  findAll() {
+    return this.projects.listPublished();
   }
 
   // GET projects/:slug: ไม่ต้อง login ก็ดูผลงานที่ published ได้

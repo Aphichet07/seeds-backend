@@ -6,19 +6,31 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { isUniqueViolation } from '../users/users.repository.js';
-import type { CreateProjectDto } from './dto/create-project.dto.js';
+import {
+  DESCRIPTION_MAX_TEXT,
+  type CreateProjectDto,
+} from './dto/create-project.dto.js';
+import { richTextLength, sanitizeRichText } from './rich-text.js';
 import {
   CreateProjectRepository,
   type LinkType,
   type ProjectDetail,
 } from './createproject.repository.js';
-import type { ProjectResponse, ProjectStatus } from './createproject.types.js';
+import type {
+  ProjectResponse,
+  ProjectStatus,
+  PublicProjectResponse,
+} from './createproject.types.js';
 
 // TODO: รอทีมตัดสินใจว่าต้องมีขั้นอนุมัติก่อนเผยแพร่ไหม (frontend คาดว่า pending_approval)
 const NEW_PROJECT_STATUS: ProjectStatus = 'draft';
 
 // slug ชนกันได้ยากมากเพราะมีตัวสุ่มต่อท้าย ลองใหม่ไม่กี่ครั้งก็พอ
 const SLUG_ATTEMPTS = 3;
+
+// หน้า Explore ค้นหา กรอง และแบ่งหน้าเองจากรายการทั้งหมด จึงยังไม่มี ?page=
+// จำกัดไว้ไม่ให้ response ใหญ่เกินไป ถ้าผลงานเกินนี้ต้องทำแบ่งหน้าร่วมกับ frontend
+const PUBLIC_LIST_LIMIT = 100;
 
 @Injectable()
 export class CreateProjectService {
@@ -45,11 +57,19 @@ export class CreateProjectService {
       throw new BadRequestException(`Unknown category: ${dto.category}`);
     }
 
-    const description = dto.description.trim();
+    const description = sanitizeRichText(dto.description);
+    const descriptionLength = richTextLength(description);
+    if (descriptionLength > DESCRIPTION_MAX_TEXT) {
+      throw new BadRequestException(
+        `description must be ${DESCRIPTION_MAX_TEXT} characters or fewer`,
+      );
+    }
+
     const input = {
       title: dto.title.trim(),
       tagline: dto.tagline.trim(),
-      description: description === '' ? null : description,
+      // เหลือแต่แท็กว่าง เช่น <p></p> ถือว่าไม่ได้กรอก
+      description: descriptionLength === 0 ? null : description,
       categoryId,
       universityId: creator.universityId,
       stage: dto.stage,
@@ -70,6 +90,16 @@ export class CreateProjectService {
         if (!isUniqueViolation(error) || attempt >= SLUG_ATTEMPTS) throw error;
       }
     }
+  }
+
+  /** รายการสำหรับหน้า Explore: เฉพาะผลงานที่ published */
+  async listPublished(): Promise<PublicProjectResponse[]> {
+    const rows = await this.projects.findPublished(PUBLIC_LIST_LIMIT);
+    return rows.map((project) => ({
+      ...toResponse(project),
+      raisedThb: 0, // TODO: funding_rounds.raised_minor
+      creatorAvatarUrl: project.creatorAvatarUrl ?? '',
+    }));
   }
 
   /** ผลงานที่ยังไม่ published เห็นได้เฉพาะคนสร้าง คนอื่นได้ 404 เหมือนไม่มีผลงานนี้ */
