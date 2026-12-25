@@ -53,6 +53,18 @@ export class UpdateProfileDto {
   bio: string;
 
   // frontend ส่งมาทุกครั้ง แต่ยังไม่มีคอลัมน์ใน DB: ตรวจรูปแบบแล้วยังไม่บันทึก
+  // รับเฉพาะ #RRGGBB เพราะ frontend เอาค่านี้ไปใส่ใน CSS
+  @ApiPropertyOptional({
+    example: '#1D6CE2',
+    description: 'ยังไม่บันทึก: รอ migration เพิ่มคอลัมน์ banner_color',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^#[0-9a-fA-F]{6}$/, {
+    message: 'bannerColor must look like #1D6CE2',
+  })
+  bannerColor?: string;
+
   @ApiPropertyOptional({
     type: [String],
     maxItems: 12,

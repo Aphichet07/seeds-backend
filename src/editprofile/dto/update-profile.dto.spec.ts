@@ -15,6 +15,7 @@ function validate(body: unknown) {
 const validBody = {
   displayName: 'Somchai',
   bio: 'Applied Computer Science student',
+  bannerColor: '#1D6CE2',
   skills: ['TypeScript', 'Next.js'],
   contactLinks: {
     githubUrl: 'https://github.com/somchai',
@@ -30,7 +31,7 @@ describe('UpdateProfileDto', () => {
     await expect(validate(validBody)).resolves.toBeDefined();
   });
 
-  it('accepts a payload without skills and contactLinks', async () => {
+  it('accepts a payload without bannerColor, skills and contactLinks', async () => {
     await expect(
       validate({ displayName: 'Somchai', bio: '' }),
     ).resolves.toBeDefined();
@@ -53,6 +54,11 @@ describe('UpdateProfileDto', () => {
           showContactPublicly: undefined,
         },
       },
+    ],
+    ['a short hex bannerColor', { ...validBody, bannerColor: '#FFF' }],
+    [
+      'a bannerColor with extra CSS',
+      { ...validBody, bannerColor: '#1D6CE2;background:url(x)' },
     ],
     ['an SSO field such as faculty', { ...validBody, faculty: 'Engineering' }],
     ['a role change', { ...validBody, role: 'student' }],

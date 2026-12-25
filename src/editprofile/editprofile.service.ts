@@ -20,7 +20,7 @@ export class EditProfileService {
     userId: number,
     dto: UpdateProfileDto,
   ): Promise<ProfileResponse> {
-    // skills กับ contactLinks ยังไม่บันทึก: รอ migration เพิ่มคอลัมน์ (PR ถัดไป)
+    // bannerColor, skills กับ contactLinks ยังไม่บันทึก: รอ migration เพิ่มคอลัมน์ (PR ถัดไป)
     const bio = dto.bio.trim();
     const updated = await this.profiles.updateProfile(userId, {
       displayName: dto.displayName.trim(),
